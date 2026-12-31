@@ -1,7 +1,7 @@
 """Refreshes the homepage's data.json and img/. Usage: python3 refresh.py SITE_DIR
-Needs Pillow and ffmpeg. No keys.
-Pictures already in data.json are kept without fetching them again; changes.json lists the img/ files to add and remove. Raindrop is not here: the page reads it live."""
-import json,re,html,io,sys,os,shutil,tempfile,subprocess,datetime as D
+Needs Pillow and ffmpeg. Set RAINDROP_TOKEN to save bookmarks too, for a site that can't load them live.
+Pictures already in data.json are kept without fetching them again; changes.json lists the img/ files to add and remove."""
+import json,re,html,io,sys,os,shutil,tempfile,subprocess,urllib.request,datetime as D
 from concurrent.futures import ThreadPoolExecutor as T
 from itertools import zip_longest
 from urllib.parse import urlparse,quote
@@ -13,6 +13,10 @@ BOARDS=dict(
  ui=(True,20,['ui-delicatessenwinkel','expensive-ui','ui-motion-ziakzcwhd1a','web-ui-1-aby1sqbgi']),
  viz=(True,27,['chart-diagrams','data-vis-o7811jb8xfq','big-data-dqmx7uhmlfi']),
  brand=(False,28,['brand-guidelines-dg6dmrkc2zk','branding-social','brand-identity-system','brand-identity-hjfjl1dr_iy']))
+# Raindrop folders a public site may show, by path, with their highlight. Anything not listed stays private, and so does a folder that gets renamed or moved.
+CURATED={'Creatives/Studio':'work','Creatives/Motion':'work','Creatives/Data Viz':'work','Of Note':'to-read','Curations/Galleries':'to-read','Curations/Directories':'',
+ 'Useful/Tools':'to-use','Useful/Dev':'to-use','Useful/AI':'','Useful/Reading':'','Resources/Type Foundries':'assets','Resources/Mockups':'assets','Resources/Books':'assets'}
+TOKEN=os.environ.get('RAINDROP_TOKEN','').strip()
 FF=shutil.which('ffmpeg')
 if not FF:
     try: import imageio_ffmpeg; FF=imageio_ffmpeg.get_ffmpeg_exe()
@@ -172,9 +176,34 @@ def pictures(prev):
             if all(p['id']!=q['id'] and bin(int(p['h'],16)^int(q['h'],16)).count('1')>6 for q in seen): seen.append(p); out[k].append(p)
     assert all(len(v)>=5 for v in out.values()),{k:len(v) for k,v in out.items()}
     return out
+def raindrop(p):
+    q=urllib.request.Request('https://api.raindrop.io/rest/v1/'+p,headers={'Authorization':'Bearer '+TOKEN,'User-Agent':'homepage-refresh'})
+    with urllib.request.urlopen(q,timeout=25) as a: d=json.load(a)
+    if not d.get('result'): raise ValueError('Raindrop said no')
+    return d['items']
+def curated():
+    """The newest 95 links from the folders in CURATED. Other folders are never asked for."""
+    C={c['_id']:c for c in raindrop('collections')+raindrop('collections/childrens')}
+    def where(c):
+        up=(c.get('parent') or {}).get('$id'); return (where(C[up])+'/' if up in C else '?/' if up else '')+c['title']
+    L=[]
+    for i,c in C.items():
+        w=where(c)
+        if w not in CURATED: continue
+        for n in (0,1):
+            got=raindrop(f'raindrops/{i}?perpage=50&page={n}&sort=-created')
+            L+=[dict(title=b['title'],link=b['link'],c=c['title'],k=CURATED[w],at=b['created']) for b in got if (b.get('collection') or {}).get('$id')==i]
+            if len(got)<50: break
+    out,seen=[],set()
+    for b in sorted(L,key=lambda b:b['at'],reverse=True):
+        if not re.match('https?://',b['link']) or re.search(r'(^|\.)are\.na$',dom(b['link'])) or b['link'] in seen: continue
+        seen.add(b['link']); del b['at']; out.append(b)
+    return out[:95]
 path=os.path.join(OUT,'data.json'); old=json.load(open(path)) if os.path.exists(path) else {}
 new=dict(old,updated=NOW.isoformat(timespec='seconds'))
-for k,f in dict(hn=hn,design=design,github=github,pics=lambda:pictures(old.get('pics',{}))).items():
+may={w.split('/')[-1] for w in CURATED}; new['curated']=[b for b in old.get('curated',[]) if b['c'] in may]   # yesterday's, minus folders since taken off the list
+if not TOKEN: del new['curated']
+for k,f in dict(hn=hn,design=design,github=github,pics=lambda:pictures(old.get('pics',{})),**(dict(curated=curated) if TOKEN else {})).items():
     try:
         v=f(); assert len(v)>=3; new[k]=v; print(k,'ok')
     except Exception as e: print(k,'kept previous:',repr(e)[:160])   # one dead source never empties the page

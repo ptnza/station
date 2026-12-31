@@ -1,0 +1,54 @@
+name: Site
+on:
+  schedule: [{cron: '45 9 * * *'}] # 5:45am in New York, 4:45 in winter
+  push:
+    branches: [main]
+    paths: [site/**, refresh.py, .github/workflows/site.yml]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: site}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: read, pages: read}
+    outputs: {ready: '${{ steps.pages.outputs.ready }}'}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        name: Is GitHub Pages on?
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then echo ready=yes >> "$GITHUB_OUTPUT"
+          else echo "::notice::Pages is off. Turn it on in Settings, Pages, with GitHub Actions as the source, then run this again."; fi
+      - uses: actions/setup-python@v7
+        if: steps.pages.outputs.ready
+        with: {python-version: '3.13'}
+      # Yesterday's links and pictures, so a source that's down never leaves a hole
+      - uses: actions/cache@v6
+        if: steps.pages.outputs.ready
+        with:
+          path: |
+            site/data.json
+            site/img
+          key: site-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: site-
+      - name: Refresh
+        if: steps.pages.outputs.ready
+        env: {RAINDROP_TOKEN: '${{ secrets.RAINDROP_TOKEN }}'}
+        run: |
+          pip install -q pillow imageio-ffmpeg
+          python refresh.py site
+          test -s site/data.json
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.ready
+        with: {path: site}
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: '${{ steps.deploy.outputs.page_url }}'}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

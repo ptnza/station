@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Station</title>
+<meta name="description" content="A resource for brand design engineer manager directors of the modern world.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://station.gavinpotenza.xyz/">
+<meta property="og:title" content="Station"><meta property="og:description" content="A resource for brand design engineer manager directors of the modern world."><meta property="og:url" content="https://station.gavinpotenza.xyz/"><meta property="og:type" content="website"><meta property="og:image" content="https://station.gavinpotenza.xyz/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Station"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A personal start page of links in stacked bands of flat color. Five Hacker News stories, five design links and five GitHub projects, each in its own row that opens to show five more, above the viewer’s own latest Raindrop bookmarks. Two rows of Are.na pictures: product motion and data visualization that play on hover, and brand work. Also called a homepage, new tab page, link directory or startpage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -151,9 +154,10 @@ fetch('data.json',{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw r.
   const rows=pick(d.pics);document.querySelectorAll('.pics').forEach((e,n)=>e.replaceChildren(...rows[n].map(p=>tile(p,n===0))));
   const at=new Date(d.updated),z=n=>String(n).padStart(2,'0'),t=$('#sync time');t.textContent=`${z(at.getMonth()+1)}-${z(at.getDate())} ${z(at.getHours())}:${z(at.getMinutes())}`;
   t.dateTime=at.toISOString();$('#sync').classList.add('on');
-}).catch(()=>{$('#when').textContent='The links and pictures didn’t load. Reload the page to try again.'}).finally(()=>{const m=$('main');m.classList.add('in');fade(m)});
+  if(!window.claude)saved(d.curated);
+}).catch(()=>{if(!window.claude)say('');$('#when').textContent='The links and pictures didn’t load. Reload the page to try again.'}).finally(()=>{const m=$('main');m.classList.add('in');fade(m)});
 
-/* Raindrop: live, through the viewer's own connector */
+/* Bookmarks: saved in data.json on the public site, live through the viewer's own Raindrop connector inside Claude */
 const S='Raindrop',say=(t,b,f)=>{const s=$('#say');s.replaceChildren(t);if(b){const x=el('button','',b);x.onclick=f;s.append(' ',x)}};
 const name=b=>{
   let t=(b.title||host(b.link)).trim();
@@ -172,13 +176,16 @@ const hide=cs=>{const h=new Set([...HIDE,-99]);for(let n=-1;n!==h.size;){n=h.siz
 const draw=()=>{
   if(!marks||!names||!hidden)return;const seen=new Set();
   const L=marks.filter(b=>!hidden.has(b.collection_id)&&b.collection_id in names&&web(b.link)&&!/(^|\.)are\.na$/.test(host(b.link))&&!seen.has(b.link)&&seen.add(b.link)).slice(0,95);
-  const items=L.map(b=>{
-    const c=names[b.collection_id]||'',li=el('li'),d=el('div');
-    const a=link(name(b),b.link);known(li,a);d.append(a);li.append(mark(host(b.link)),d,el('span',c?WHY[b.collection_id]||'':'',c));return li});
-  if(items.some(l=>l.querySelector('.tag')))items.splice(19,0,key());
-  $('#raindrop ul').replaceChildren(...items);fits.raindrop(true);
+  list(L.map(b=>({...b,c:names[b.collection_id]||'',k:(WHY[b.collection_id]||'')})));
   say(L.length?'':'No bookmarks yet. File one in a Raindrop folder and it shows up here.')};
+const list=L=>{
+  const items=L.filter(b=>web(b.link)).map(({c,k,...b})=>{
+    const li=el('li'),d=el('div');
+    const a=link(name(b),b.link);known(li,a);d.append(a);li.append(mark(host(b.link)),d,el('span',c&&k?'tag '+k:'',c));return li});
+  if(items.some(l=>l.querySelector('.tag')))items.splice(19,0,key());
+  $('#raindrop ul').replaceChildren(...items);fits.raindrop(true)};
 const read=e=>{const p=e.result.payload;return typeof p==='string'?JSON.parse(p):p};
+const saved=L=>{if(L?.length){list(L);say('')}else say('No bookmarks today.')};
 const start=async()=>{
   off.forEach(f=>f());off=[];
   const mcp=await window.claude?.use?.('mcp');
@@ -190,11 +197,11 @@ const start=async()=>{
     say(c==='server_not_connected'||c==='needs_reauth'?'Connect Raindrop in your Claude settings to see your bookmarks.':c==='approval_required'?'Allow Raindrop to show your bookmarks here.':'Raindrop didn’t answer.','Try again',()=>{say('Getting your latest bookmarks…');start()})};
   if(!HIDE)try{
     const f=await(await fetch('folders.json')).json();if(!Array.isArray(f.hide))throw 0;
-    WHY=Object.fromEntries(Object.entries(f.highlight||{}).flatMap(([k,ids])=>ids.map(i=>[i,'tag '+k])));HIDE=f.hide;
+    WHY=Object.fromEntries(Object.entries(f.highlight||{}).flatMap(([k,ids])=>ids.map(i=>[i,k])));HIDE=f.hide;
   }catch{return say('Add a folders.json to choose which Raindrop folders show here.')}
   off=[
     mcp.watchTool(S,'find_bookmarks',{limit:120,sort:'created_desc',exclude_collection_ids:HIDE},e=>{if(e.type==='error')return bad(e);try{const m=read(e).bookmarks||[];if(JSON.stringify(m)!==JSON.stringify(marks)){marks=m;draw()}}catch{bad({error:{code:'shape'}})}},{refetchInterval:3e5}),
     mcp.watchTool(S,'find_collections',{},e=>{if(e.type==='error')return names||bad(e);if(e.type!=='data')return;try{const cs=read(e).collections;hidden=hide(cs);names=Object.fromEntries(cs.map(c=>[c.collection_id,c.title]));draw()}catch{names||bad({error:{code:'shape'}})}})]};
-start();
+if(window.claude)start();
 }
 </script></body></html>

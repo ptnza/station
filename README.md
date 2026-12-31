@@ -33,7 +33,7 @@ Five to a row, five more if you ask. Pictures hold still until you hover.
 - The most starred new projects on [GitHub](https://github.com/) in typography, creative coding, generative art, WebGL, data visualization and SVG. Three months old at most. AI projects are filtered out. They have enough places to be.
 
 **Curated**
-- My own bookmarks, live from [Raindrop](https://raindrop.io/). Pink is work, lime is reference, violet is tools, blue is assets.
+- My own bookmarks, from [Raindrop](https://raindrop.io/). Pink is work, lime is reference, violet is tools, blue is assets.
 
 **Pictures, bottom row.** Brand work, also from Are.na:
 - [Brand Guidelines](https://www.are.na/thread/brand-guidelines-dg6dmrkc2zk) by Thread
@@ -49,7 +49,7 @@ One HTML file. No framework, no build step.
 
 `refresh.py` runs every morning. It collects the links, turns the GIFs and videos into short silent loops, and writes it all to `data.json`. If a source is down, the rest of the row fills in, or yesterday's links stay put.
 
-The bookmarks load live. My copy is a private page on claude.ai, which is what connects it to Raindrop. Anywhere else, that row politely says so and the rest still works.
+The bookmarks come along with the rest. Only the Raindrop folders listed in `refresh.py` ever leave Raindrop. Everything else stays my business. On claude.ai, where this started, the same page loads them live.
 
 To see it with today's links (needs Python, Pillow and ffmpeg):
 
