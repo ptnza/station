@@ -15,8 +15,10 @@ Five to a row, five more if you ask. Pictures hold still until you hover.
 
 **Design**
 - [DesEngs](https://github.com/remvze/desengs), a list of resources for design engineers.
+- [The Brand Identity](https://the-brandidentity.com/), new identities and the studios behind them.
 - [Hoverstat.es](https://www.hoverstat.es/), the home of alternative web design. A different few each morning.
 - [It's Nice That](https://www.itsnicethat.com/), whatever they published last.
+- [Minimal Gallery](https://minimal.gallery/), two minimal sites a day.
 
 **Pictures, top row.** Product motion and data viz, from [Are.na](https://www.are.na/) boards:
 - [UI Delicatessenwinkel](https://www.are.na/alexandre-gellard/ui-delicatessenwinkel) by alexandre gellard
@@ -45,7 +47,7 @@ The pictures belong to the people who made them. They aren't stored here, and ea
 
 One HTML file. No framework, no build step.
 
-`refresh.py` runs every morning. It collects the links, turns the GIFs and videos into short silent loops, and writes it all to `data.json`. If a source is down, that row keeps yesterday's links.
+`refresh.py` runs every morning. It collects the links, turns the GIFs and videos into short silent loops, and writes it all to `data.json`. If a source is down, the rest of the row fills in, or yesterday's links stay put.
 
 The bookmarks load live. My copy is a private page on claude.ai, which is what connects it to Raindrop. Anywhere else, that row politely says so and the rest still works.
 

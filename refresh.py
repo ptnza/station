@@ -3,6 +3,7 @@ Needs Pillow and ffmpeg. No keys.
 Pictures already in data.json are kept without fetching them again; changes.json lists the img/ files to add and remove. Raindrop is not here: the page reads it live."""
 import json,re,html,io,sys,os,shutil,tempfile,subprocess,datetime as D
 from concurrent.futures import ThreadPoolExecutor as T
+from itertools import zip_longest
 from urllib.parse import urlparse,quote
 from PIL import Image,ImageStat,ImageChops
 OUT=sys.argv[1]; IMG=os.path.join(OUT,'img'); os.makedirs(IMG,exist_ok=True)
@@ -52,25 +53,54 @@ def hn():
             except Exception: pass
         out.append(dict(t=t,u=u,d=d,s=short(s) or d,f=full(s) or d))
     return out
-def design():
+def link(t,u,d): return dict(t=clean(t),u=clean(u),s=short(d),f=full(d))
+def feed(u,item='item'):
+    """One getter per entry, for reading a tag's text."""
+    return [lambda k,m=m:(re.search(rf'<{k}\b[^>]*>(.*?)</{k}>',m,re.S) or ['',''])[1] for m in re.findall(rf'<{item}>(.*?)</{item}>',get(u).decode(),re.S)]
+def desengs():
     ts=get('https://raw.githubusercontent.com/remvze/desengs/HEAD/src/data/resources.ts').decode()
     f=lambda b,k:(re.search(k+r":\s*(['\"])(.*?)(?<!\\)\1,",b,re.S) or ['']*3)[2].replace("\\'","'")
-    a=[dict(t=clean(f(b,'title')),u=f(b,'url'),s=short(f(b,'description')),f=full(f(b,'description'))) for b in re.findall(r'\{\s*date:.*?\n  \}',ts,re.S)][::-1]
-    # Hoverstat.es posts in bursts, so a different few of its 25 latest sites show each day
-    h=[dict(t=clean(n['title']),u=n['websiteUrl'],s=short(n['description']['description']),f=full(n['description']['description'])) for n in J('https://www.hoverstat.es/page-data/index/page-data.json')['result']['data']['allFeatures']['nodes'] if n.get('websiteUrl') and n.get('description')]
-    k=NOW.toordinal()*4%max(1,len(h)); h=h[k:]+h[:k]
-    # It's Nice That, minus the career advice, and one at a time from any series ("Review of the Year: ...")
+    a=[link(f(b,'title'),f(b,'url'),f(b,'description')) for b in re.findall(r'\{\s*date:.*?\n  \}',ts,re.S)][::-1]
+    return [i for i in a if i['s']]
+def hoverstates():
+    """Posts in bursts, so a different two of its 25 latest sites show each day."""
+    n=J('https://www.hoverstat.es/page-data/index/page-data.json')['result']['data']['allFeatures']['nodes']
+    h=[link(x['title'],x['websiteUrl'],x['description']['description']) for x in n if x.get('websiteUrl') and x.get('description')]
+    k=NOW.toordinal()*2%max(1,len(h)); return h[k:]+h[:k]
+def nicethat():
+    """Minus the career advice, and one at a time from any series ("Review of the Year: ...")."""
     b,series=[],set()
-    for m in re.findall(r'<entry>(.*?)</entry>',get('https://feeds2.feedburner.com/itsnicethat/SlXC').decode(),re.S):
-        g=lambda k:(re.search(rf'<{k}[^>]*>(.*?)</{k}>',m,re.S) or ['',''])[1]
+    for g in feed('https://feeds2.feedburner.com/itsnicethat/SlXC','entry'):
         t,u=clean(g('title')),clean(g('id')); k=t.split(':')[0]
         if 'Career' in t or ':' in t and k in series or not u.startswith('https://www.itsnicethat.com/'): continue
-        series.add(k); b.append(dict(t=t,u=u,s=short(g('summary')),f=full(g('summary'))))
+        series.add(k); b.append(link(t,u,g('summary')))
+    return b
+def brandidentity():
+    """The description is a picture, the intro, then a "read more" link: keep the intro."""
+    return [link(g('title'),g('link'),next((p for p in re.findall(r'<p>(.*?)</p>',html.unescape(g('description')),re.S) if not p.startswith('<a ')),'')) for g in feed('https://the-brandidentity.com/rss.xml')]
+def minimal():
+    """No descriptions, so its tags stand in."""
+    out=[]
+    for m in re.findall(r'<item>(.*?)</item>',get('https://minimal.gallery/feed/').decode(),re.S):
+        g=lambda k:(re.search(rf'<{k}>(.*?)</{k}>',m,re.S) or ['',''])[1]
+        tags=[c for c in map(clean,re.findall(r'<category>(.*?)</category>',m,re.S)) if c!='Uncategorized']
+        out.append(link(g('title'),g('link'),', '.join(tags[:3])))
+    return out
+def design():
+    """One from each source in turn. If a source is down, the others fill its place."""
+    lists=[]
+    for f in (desengs,brandidentity,hoverstates,nicethat,minimal):
+        try:
+            got=f()[:10]
+            if not got: raise ValueError('nothing came back')
+            lists.append(got)
+        except Exception as e: print('  ',f.__name__,'failed:',e)
     out,seen=[],set()
-    for p in [v for z in zip([i for i in a if i['s']],h,b) for v in z]:
+    for p in [v for z in zip_longest(*lists) for v in z if v]:
         k=p['t'].lower()
-        if k in seen or len(out)==10: continue
+        if k in seen or not p['u'].startswith('http') or len(out)==10: continue
         p['d']=dom(p['u']); seen.add(k); out.append(p)
+    if len(out)<10: raise ValueError('too few design links')
     return out
 SKIP=re.compile(r'\b(skills?|agents?|agentic|prompts?|claude|codex|cursor|llm|vibe|awesome|ai|mcp)\b',re.I)
 def github():
