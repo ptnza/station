@@ -15,7 +15,8 @@ Five to a row, five more if you ask. Pictures hold still until you hover.
 
 **Design**
 - [DesEngs](https://github.com/remvze/desengs), a list of resources for design engineers.
-- [Sidebar](https://sidebar.io/), five design links every weekday.
+- [Hoverstat.es](https://www.hoverstat.es/), the home of alternative web design. A different few each morning.
+- [It's Nice That](https://www.itsnicethat.com/), whatever they published last.
 
 **Pictures, top row.** Product motion and data viz, from [Are.na](https://www.are.na/) boards:
 - [UI Delicatessenwinkel](https://www.are.na/alexandre-gellard/ui-delicatessenwinkel) by alexandre gellard

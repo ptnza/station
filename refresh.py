@@ -56,17 +56,20 @@ def design():
     ts=get('https://raw.githubusercontent.com/remvze/desengs/HEAD/src/data/resources.ts').decode()
     f=lambda b,k:(re.search(k+r":\s*(['\"])(.*?)(?<!\\)\1,",b,re.S) or ['']*3)[2].replace("\\'","'")
     a=[dict(t=clean(f(b,'title')),u=f(b,'url'),s=short(f(b,'description')),f=full(f(b,'description'))) for b in re.findall(r'\{\s*date:.*?\n  \}',ts,re.S)][::-1]
-    x=get('https://sidebar.io/feed.xml').decode(); b=[]
-    for m in re.findall(r'<item>(.*?)</item>',x,re.S)[:16]:
+    # Hoverstat.es posts in bursts, so a different few of its 25 latest sites show each day
+    h=[dict(t=clean(n['title']),u=n['websiteUrl'],s=short(n['description']['description']),f=full(n['description']['description'])) for n in J('https://www.hoverstat.es/page-data/index/page-data.json')['result']['data']['allFeatures']['nodes'] if n.get('websiteUrl') and n.get('description')]
+    k=NOW.toordinal()*4%max(1,len(h)); h=h[k:]+h[:k]
+    # It's Nice That, minus the career advice, and one at a time from any series ("Review of the Year: ...")
+    b,series=[],set()
+    for m in re.findall(r'<entry>(.*?)</entry>',get('https://feeds2.feedburner.com/itsnicethat/SlXC').decode(),re.S):
         g=lambda k:(re.search(rf'<{k}[^>]*>(.*?)</{k}>',m,re.S) or ['',''])[1]
-        b.append(dict(t=clean(g('title')),u=clean(g('link')),s=short(g('description')),f=full(g('description'))))
+        t,u=clean(g('title')),clean(g('id')); k=t.split(':')[0]
+        if 'Career' in t or ':' in t and k in series or not u.startswith('https://www.itsnicethat.com/'): continue
+        series.add(k); b.append(dict(t=t,u=u,s=short(g('summary')),f=full(g('summary'))))
     out,seen=[],set()
-    for p in [v for z in zip([i for i in a if i['s']],b) for v in z]:
+    for p in [v for z in zip([i for i in a if i['s']],h,b) for v in z]:
         k=p['t'].lower()
         if k in seen or len(out)==10: continue
-        if 'sidebar.io/out/' in p['u']:
-            try: p['u']=re.sub(r'[?&](ref|utm_[a-z]+)=[^&]*','',get(p['u'],True).decode()) or p['u']
-            except Exception: pass
         p['d']=dom(p['u']); seen.add(k); out.append(p)
     return out
 SKIP=re.compile(r'\b(skills?|agents?|agentic|prompts?|claude|codex|cursor|llm|vibe|awesome|ai|mcp)\b',re.I)
