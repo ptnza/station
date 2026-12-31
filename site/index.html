@@ -55,7 +55,7 @@ header{padding:0 16px 12px;color:#6B6B6B}header div{text-wrap:balance}/* The mar
 footer a{position:relative;text-decoration:underline;text-decoration-color:#B5B5B0;text-decoration-thickness:1px}footer a::after{content:"";position:absolute;inset:-4px -3px}@media(hover:hover){footer a:hover{color:#111;text-decoration-color:currentColor}}
 /* The clock stays with the sentence's last word. Its label keeps its room, so nothing moves when it shows. */
 .end{white-space:nowrap}
-#sync{position:relative;visibility:hidden;pointer-events:none;margin-inline-start:3px;text-decoration:none;cursor:default;-webkit-tap-highlight-color:transparent}#sync.on{visibility:visible}
+#sync{position:relative;pointer-events:none;margin-inline-start:3px;text-decoration:none;cursor:default;-webkit-tap-highlight-color:transparent}
 #sync::before{content:"";position:absolute;inset-block:-5px;inset-inline-start:-6px;width:24px;pointer-events:auto}
 #sync svg{width:11px;height:11px;vertical-align:-1px;opacity:.8;transition:opacity .15s ease}
 #sync span{margin-inline-start:6px;opacity:0;transition:opacity .15s ease}
@@ -66,9 +66,10 @@ footer a{position:relative;text-decoration:underline;text-decoration-color:#B5B5
 @media(max-width:900px){.row ul,.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.pics a:nth-child(5),.pics a:nth-child(3)::before{display:none}.pics::before{display:block}.row li:nth-child(n+3){border-top:1px solid color-mix(in oklab,var(--ink) 35%,var(--g))}}
 @media(min-width:461px) and (max-width:900px){.row li:nth-child(5n){display:none!important}.row li:nth-child(5n+3)::before{display:none}}
 @media(max-width:760px){body{padding:16px}#raindrop ul{grid-template-columns:minmax(0,1fr)}#raindrop li:nth-child(2){border-top:1px solid #B4BCD3}}
+@media(max-width:360px){#sync span{font-size:.6875rem;margin-inline-start:4px}}
 @media(max-width:460px){.row li{min-height:0}.row ul{grid-template-columns:minmax(0,1fr)}.row li:nth-child(n)::before{display:none}.row li+li{border-top:1px solid color-mix(in oklab,var(--ink) 35%,var(--g))}}
 </style></head><body>
-<header><div><span class="stop" aria-hidden="true">/</span><h1>Station</h1> <p>is a resource for brand design engineer manager directors of the modern <span class="end">world. <button id="sync"><svg viewBox="0 0 11 11" aria-hidden="true"><path fill="none" stroke="currentColor" d="M5.5.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM5.5 2.5v3L7.5 7"/></svg><span>Last sync <time>00-00 00:00</time></span></button></span></p></div></header>
+<header><div><span class="stop" aria-hidden="true">/</span><h1>Station</h1> <p>is a resource for brand design engineer manager directors of the modern <span class="end">world. <button id="sync"><svg viewBox="0 0 11 11" aria-hidden="true"><path fill="none" stroke="currentColor" d="M5.5.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM5.5 2.5v3L7.5 7"/></svg><span>Sync’d every morning at 5:45 AM EST</span></button></span></p></div></header>
 <main>
 <section class="row" id="hn"><div class="hd"><h2><button class="h" aria-expanded="false" aria-controls="hn-list">Hacker News</button></h2><a class="out" href="https://news.ycombinator.com/" aria-label="Go to Hacker News, news.ycombinator.com"><svg viewBox="0 0 7 7" aria-hidden="true"><path fill="none" stroke="currentColor" d="M.5 6.5 6.3.7M1.7.5H6.5V5.3"/></svg><span class="to" aria-hidden="true">news.ycombinator.com</span></a></div><div class="clip" id="hn-list"><ul></ul></div></section>
 <section class="row" id="design"><div class="hd"><h2><button class="h" aria-expanded="false" aria-controls="design-list">Design</button></h2></div><div class="clip" id="design-list"><ul></ul></div></section>
@@ -152,8 +153,6 @@ fetch('data.json',{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw r.
   const tile=(p,moves)=>{
     const a=link('','https://www.are.na/block/'+p.id),i=el('img');i.src='img/'+p.id+'.jpg';i.style.opacity=0;i.onload=()=>{i.style.opacity='';fade(i)};i.onerror=()=>{i.style.opacity=''};i.alt='Picture from '+p.c+' on Are.na';a.title=p.c;a.append(i);if(moves)plays(a,p.id);return a};
   const rows=pick(d.pics);document.querySelectorAll('.pics').forEach((e,n)=>e.replaceChildren(...rows[n].map(p=>tile(p,n===0))));
-  const at=new Date(d.updated),z=n=>String(n).padStart(2,'0'),t=$('#sync time');t.textContent=`${z(at.getMonth()+1)}-${z(at.getDate())} ${z(at.getHours())}:${z(at.getMinutes())}`;
-  t.dateTime=at.toISOString();$('#sync').classList.add('on');
   if(!window.claude)saved(d.curated);
 }).catch(()=>{if(!window.claude)say('');$('#when').textContent='The links and pictures didn’t load. Reload the page to try again.'}).finally(()=>{const m=$('main');m.classList.add('in');fade(m)});
 

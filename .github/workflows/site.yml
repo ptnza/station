@@ -1,6 +1,6 @@
 name: Site
 on:
-  schedule: [{cron: '45 9 * * *'}] # 5:45am in New York, 4:45 in winter
+  schedule: [{cron: '45 5 * * *', timezone: America/New_York}]
   push:
     branches: [main]
     paths: [site/**, refresh.py, .github/workflows/site.yml]
