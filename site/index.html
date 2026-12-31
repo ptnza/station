@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Station</title>
+<meta name="claude:search" content="A personal start page of links in stacked bands of flat color. Five Hacker News stories, five design links and five GitHub projects, each in its own row that opens to show five more, above the viewer’s own latest Raindrop bookmarks. Two rows of Are.na pictures: product motion and data visualization that play on hover, and brand work. Also called a homepage, new tab page, link directory or startpage.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%;--ease-out:cubic-bezier(.23,1,.32,1)}html:has(#raindrop.open){scroll-padding-top:56px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#FDFCF8;color:#111;font:400 .8125rem/1.4 "PP Neue Montreal","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding:40px 24px}
+main,footer,header{max-width:1120px;margin:auto}
+ul{list-style:none;margin:0;padding:0}h1,h2,p{margin:0;font-size:inherit;font-weight:500}p{font-weight:400;text-wrap:pretty}
+a{color:inherit;text-decoration:none;text-underline-offset:3px;overflow-wrap:break-word}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(hover:hover){a:hover{text-decoration-line:underline}}
+section{background:var(--g);color:var(--ink)}
+#hn{--g:#DEFFCC;--read:70%;--ink:#4F3529}#design{--g:#F0CCFF;--read:78%;--ink:#00454A}#github{--g:#FFF0B3;--read:69%;--ink:#4A3410}#raindrop{--g:#E6EAF5;--read:60%;--ink:#1B1E27;--mut:#4C5265}
+.row{--mut:color-mix(in oklab,var(--ink) 86%,var(--g))}
+.hd{position:relative;display:flex;align-items:center;gap:6px;padding:16px 16px 12px;border-bottom:1px solid var(--ink);background:var(--g)}
+.out{position:relative;z-index:1;flex:none;opacity:.65;transition:opacity .15s ease}.hd .out:focus-visible{outline:0}.hd .out:focus-visible::after{outline:2px solid var(--ink);outline-offset:-4px}.out svg{display:block;width:7px;height:7px;transition:translate .15s var(--ease-out)}.hd .out::after{content:"";position:absolute;inset:-10px -12px -10px -5px}.out:focus-visible{opacity:1}@media(hover:hover){.out:hover{opacity:1}.out:hover svg{translate:1px -1px}}
+.h{font-weight:500;text-align:start;text-decoration:none;-webkit-tap-highlight-color:transparent}.h::after{content:"";position:absolute;inset:0}.h:focus-visible{outline:0}.h:focus-visible::after{outline:2px solid var(--ink);outline-offset:-4px}.h:disabled{cursor:default;color:inherit}.h:disabled svg{display:none}
+.h svg{position:absolute;inset-inline-end:19px;top:21px;width:7px;height:8px;opacity:.65;transition:rotate .25s var(--ease-out),translate .15s var(--ease-out),opacity .15s ease}.h:focus-visible svg{opacity:1}.h[aria-expanded=true] svg{rotate:180deg}
+.more{position:absolute;inset-inline-end:34px;top:16px;font-weight:400;color:var(--mut);opacity:0;transition:opacity .15s ease}.h:focus-visible .more{opacity:1}@media(hover:hover){.h:enabled:hover .more{opacity:1}}.h:disabled .more{display:none}
+.to{position:absolute;inset-inline-start:calc(100% + 8px);top:50%;translate:0 -50%;color:var(--mut);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease}.out:focus-visible .to{opacity:1}@media(hover:hover){.out:hover .to{opacity:1}}
+.clip{overflow:hidden;transition:height .2s var(--ease-out)}.open .clip{transition-duration:.25s}.still .clip{transition:none}
+#raindrop.open .hd{position:sticky;top:0;z-index:2}
+@media(hover:hover){.h:enabled:hover svg{translate:0 1px;opacity:1}.h[aria-expanded=true]:hover svg{translate:0 -1px}}.hd:has(.h:enabled:active),.row li:has(a:active),#raindrop li:has(a:active){background:color-mix(in oklab,var(--ink) 6%,var(--g))}
+@media(prefers-reduced-motion:reduce){.h svg,.out svg,.clip{transition:none}.out:hover svg{translate:none!important}.h:enabled svg{translate:none!important}}
+.row ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.row li:nth-child(n+6){border-top:1px solid color-mix(in oklab,var(--ink) 35%,var(--g))}
+.row li{position:relative;display:flex;justify-content:space-between;gap:16px;min-height:128px;padding:12px 16px 16px}
+.row li:not(:nth-child(5n+1))::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:var(--ink);opacity:.35}
+.row li p{color:var(--mut);margin-top:2px;overflow-wrap:anywhere}
+.row a::after{content:"";position:absolute;inset:0}.row a:focus-visible{outline:0}main:not(.in){visibility:hidden}main:not(.in)+footer{display:none}.row a:focus-visible::after{outline:2px solid var(--ink);outline-offset:-4px}
+.f{flex:none;width:14px;height:14px;margin-top:2px;display:inline-grid;place-items:center;font-size:.75rem;line-height:1}
+.lg{flex:none;color:var(--mut)}#github li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:2px 16px}#github li>div{display:contents}#github li p{order:1;grid-column:1/-1;margin:0}
+.pics{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.pics a{position:relative;display:block;aspect-ratio:1;background:#ECEAE3}.pics video{position:absolute;inset:0;opacity:0}.pics video.on{opacity:1}.pics img,.pics video{display:block;width:100%;height:100%;object-fit:cover}
+/* Hairlines between pictures read the pixels under them: white over dark, black over light. */
+.pics a:not(:first-child)::before,.pics::before{content:"";position:absolute;z-index:1;inset:0 auto 0 0;width:1px;opacity:.35;pointer-events:none;-webkit-backdrop-filter:grayscale(1) blur(6px) contrast(20) invert(1);backdrop-filter:grayscale(1) blur(6px) contrast(20) invert(1)}
+.pics::before{display:none;inset:50% 0 auto;width:auto;height:1px}
+.pics::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1);pointer-events:none}.pics a::after{content:"";position:absolute;inset:0}.pics a:focus-visible{outline:2px solid transparent}.pics a:focus-visible::after{box-shadow:inset 0 0 0 3px #111,inset 0 0 0 5px #fff}
+#raindrop ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#raindrop li{position:relative;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;padding:8px 16px;border-top:1px solid #B4BCD3}#raindrop li:nth-child(-n+2){border-top:0}
+#raindrop li a::after{content:"";position:absolute;inset:0}#raindrop li>span{color:var(--mut)}#raindrop .f{color:var(--mut)}#raindrop svg.f{color:var(--ink)}
+#raindrop .key{display:flex;justify-content:flex-end;align-items:center;gap:12px;color:var(--mut);white-space:nowrap}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:1em;height:1em;border-radius:50%;flex:none}
+#raindrop li>.tag{padding:0 4px;margin-inline-end:-4px;align-self:start;color:var(--ink)}.to-read{background:#D3E572}.to-use{background:#C6A8F0}.assets{background:#8FC9FF}.work{background:#FFA9C6}
+.row .read :is(a,p,.f,.lg),#raindrop .read :is(a,.f){color:color-mix(in oklab,var(--ink) var(--read),var(--g))}
+#say{padding:12px 16px 16px;max-width:60ch}#say:empty{display:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+footer{padding:12px 16px 0;color:#6B6B6B}
+header{padding:0 16px 12px;color:#6B6B6B}header div{text-wrap:balance}/* The mark is a one-character font: a slash with a ring on it, so it sets like type, 10% larger, and drawn slightly below the baseline to center on the capitals. The margins cancel out so the text keeps its edge. */
+@font-face{font-family:Mark;src:url(data:font/woff2;base64,d09GMgABAAAAAAGYAAoAAAAAAuQAAAFOAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAp8gQgBNgIkAwYLBgAEIAVvBysbNQIALgtsY9HoT91SJ3TKBLpfvI5FTj6EEUXLVj27hBQ0WWER6qUiyhMOi3cgTArfFNflvDncDkm01TIf/prvojm5CL6frUqo6XTNA4toihLfBJY8VKz1UJZcp7T5Dy5tttPtJiMdRoGG3F0U8UsXaeYJDPLOl0i6Q7vqGbGd6Yn0o5aBamJMl2Xw1RacO2+L/zjM8AXIYVpoWO0J2x2iz8H5PzwnAVCgo3CEC0AH1PaiGe5cKH96fCgV1ZTaZzyMdle5LAfi/mCDo1UPD/21UtkOP9Hv3INcK3fIZ7yn6M9S55CyMcLo0TViq6pNVI1YqmoRAAThMfO0Ti94nWztBZ6FbPjm/k+JHjQFQlfCMmDOXK6BAIBkAHOCcqRAAQB0l0TMoh1lwqwmfUpsWqFR5h3vXfUUrH2iugC13CrXwUbc00RI33gLpAxFqo8YAAAA)}.stop{font:1.1em/0 Mark,"PP Neue Montreal",sans-serif;margin-inline:-0.638em .245em}header div>*{display:inline}
+footer a{position:relative;text-decoration:underline;text-decoration-color:#B5B5B0;text-decoration-thickness:1px}footer a::after{content:"";position:absolute;inset:-4px -3px}@media(hover:hover){footer a:hover{color:#111;text-decoration-color:currentColor}}
+/* The clock stays with the sentence's last word. Its label keeps its room, so nothing moves when it shows. */
+.end{white-space:nowrap}
+#sync{position:relative;visibility:hidden;pointer-events:none;margin-inline-start:3px;text-decoration:none;cursor:default;-webkit-tap-highlight-color:transparent}#sync.on{visibility:visible}
+#sync::before{content:"";position:absolute;inset-block:-5px;inset-inline-start:-6px;width:24px;pointer-events:auto}
+#sync svg{width:11px;height:11px;vertical-align:-1px;opacity:.8;transition:opacity .15s ease}
+#sync span{margin-inline-start:6px;opacity:0;transition:opacity .15s ease}
+#sync:is(:hover,:focus) :is(svg,span){opacity:1}
+/* Design runs taller than the other rows: 20% over the 157px its text usually needs. */
+@media(min-width:461px){#design li{min-height:188px}}
+/* Five don't pair up, so two across shows four. */
+@media(max-width:900px){.row ul,.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.pics a:nth-child(5),.pics a:nth-child(3)::before{display:none}.pics::before{display:block}.row li:nth-child(n+3){border-top:1px solid color-mix(in oklab,var(--ink) 35%,var(--g))}}
+@media(min-width:461px) and (max-width:900px){.row li:nth-child(5n){display:none!important}.row li:nth-child(5n+3)::before{display:none}}
+@media(max-width:760px){body{padding:16px}#raindrop ul{grid-template-columns:minmax(0,1fr)}#raindrop li:nth-child(2){border-top:1px solid #B4BCD3}}
+@media(max-width:460px){.row li{min-height:0}.row ul{grid-template-columns:minmax(0,1fr)}.row li:nth-child(n)::before{display:none}.row li+li{border-top:1px solid color-mix(in oklab,var(--ink) 35%,var(--g))}}
+</style></head><body>
+<header><div><span class="stop" aria-hidden="true">/</span><h1>Station</h1> <p>is a resource for brand design engineer manager directors of the modern <span class="end">world. <button id="sync"><svg viewBox="0 0 11 11" aria-hidden="true"><path fill="none" stroke="currentColor" d="M5.5.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM5.5 2.5v3L7.5 7"/></svg><span>Last sync <time>00-00 00:00</time></span></button></span></p></div></header>
+<main>
+<section class="row" id="hn"><div class="hd"><h2><button class="h" aria-expanded="false" aria-controls="hn-list">Hacker News</button></h2><a class="out" href="https://news.ycombinator.com/" aria-label="Go to Hacker News, news.ycombinator.com"><svg viewBox="0 0 7 7" aria-hidden="true"><path fill="none" stroke="currentColor" d="M.5 6.5 6.3.7M1.7.5H6.5V5.3"/></svg><span class="to" aria-hidden="true">news.ycombinator.com</span></a></div><div class="clip" id="hn-list"><ul></ul></div></section>
+<section class="row" id="design"><div class="hd"><h2><button class="h" aria-expanded="false" aria-controls="design-list">Design</button></h2></div><div class="clip" id="design-list"><ul></ul></div></section>
+<div class="pics" role="group" aria-label="Product motion and data visualization from Are.na"></div>
+<section class="row" id="github"><div class="hd"><h2><button class="h" aria-expanded="false" aria-controls="github-list">GitHub</button></h2><a class="out" href="https://github.com/trending" aria-label="Go to GitHub, github.com/trending"><svg viewBox="0 0 7 7" aria-hidden="true"><path fill="none" stroke="currentColor" d="M.5 6.5 6.3.7M1.7.5H6.5V5.3"/></svg><span class="to" aria-hidden="true">github.com/trending</span></a></div><div class="clip" id="github-list"><ul></ul></div></section>
+<section id="raindrop"><div class="hd"><h2><button class="h" aria-expanded="false" aria-controls="raindrop-list">Curated</button></h2></div><div class="clip" id="raindrop-list"><ul></ul></div><p id="say" role="status">Getting your latest bookmarks…</p></section>
+<div class="pics" role="group" aria-label="Brand work from Are.na"></div>
+</main><footer><p id="when"></p><p>Made by <a href="https://gavinpotenza.xyz/">Gavin Potenza</a></p></footer>
+<script>
+{
+const $=q=>document.querySelector(q);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const web=u=>/^https?:\/\//.test(u||'');
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+const link=(t,u)=>{const a=el('a','',t);a.href=u;return a};
+const mark=d=>{
+  if(d!=='github.com'){const s=el('span','f',(d[0]||'').toUpperCase());s.ariaHidden='true';return s}
+  const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');
+  s.setAttribute('class','f');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');
+  p.setAttribute('fill','currentColor');p.setAttribute('d','M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12');s.append(p);return s};
+
+const fade=e=>e.animate({opacity:[0,1]},{duration:200,easing:'cubic-bezier(.23,1,.32,1)'});
+
+/* Opened links fade. Kept here, in this browser, because :visited can't be relied on inside an embedded page. */
+const KEY='station-opened';let opened=[];try{opened=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const dim=(li,a)=>{li.classList.add('read');a.setAttribute('aria-description','Opened before')};
+const known=(li,a)=>{if(opened.includes(a.href))dim(li,a)};
+const note=e=>{
+  const a=e.target.closest?.('li a');if(!a||e.type==='auxclick'&&e.button!==1)return;
+  dim(a.closest('li'),a);opened=[...opened.filter(u=>u!==a.href),a.href].slice(-500);
+  try{localStorage.setItem(KEY,JSON.stringify(opened))}catch{}};
+addEventListener('click',note);addEventListener('auxclick',note);
+
+/* Rows and pictures: data.json, rewritten by refresh.py */
+const row=(id,list)=>{const ul=$('#'+id+' ul');ul.replaceChildren(...list.filter(x=>web(x.u)).slice(0,10).map(x=>{
+  const li=el('li'),d=el('div');const a=link(x.t,x.u);known(li,a);d.append(a);d.append(el('p','',x.s===x.d?x.s.replace(/\./g,'\u200b.'):x.s));li.append(d,x.l!=null?el('span','lg',x.l):mark(x.d));return li}))};
+// Shuffled decks: the top row deals product, data, product, data, product, all moving; the bottom row deals five brand pieces. Nothing repeats until a deck runs low.
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=({ui,viz,brand})=>{
+  let seen=[];try{seen=JSON.parse(localStorage.getItem('station-seen'))||[]}catch{}
+  const deal=(all,n)=>{
+    let left=all.filter(p=>!seen.includes(p.id));
+    if(left.length<n){const last=all.filter(p=>seen.slice(-10).includes(p.id));seen=seen.filter(id=>last.some(p=>p.id===id)||!all.some(p=>p.id===id));left=all.filter(p=>!last.includes(p))}
+    const r=[],deck=mix(left);
+    for(const p of deck)if(r.length<n&&!r.some(q=>q.c===p.c))r.push(p);
+    for(const p of deck)if(r.length<n&&!r.includes(p))r.push(p);
+    return r};
+  const u=deal(ui,3),v=deal(viz,2),b=deal(brand,5),top=[u[0],v[0],u[1],v[1],u[2]].filter(Boolean);
+  try{localStorage.setItem('station-seen',JSON.stringify([...seen,...[...top,...b].map(p=>p.id)].slice(-200)))}catch{}
+  return[top,b]};
+// Hover or keyboard focus plays a tile. The clip opens on the frame already showing, and is fetched only when asked for.
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const plays=(a,id)=>{
+  let v;const on=()=>{if(calm.matches)return;
+    if(!v){v=el('video');v.muted=v.loop=v.playsInline=true;v.ariaHidden='true';v.tabIndex=-1;v.src='img/'+id+'.mp4';v.onplaying=()=>v.classList.add('on');v.onerror=()=>v.remove();a.append(v)}
+    v.play().catch(()=>{})};
+  const off=()=>{if(v&&!a.matches(':hover,:focus-visible')){v.pause();v.classList.remove('on');v.currentTime=0}};
+  a.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')on()});a.addEventListener('pointerleave',off);
+  a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))on()});a.addEventListener('blur',off)};
+/* Headers: hover names what's folded away and moves nothing, click opens it. Five more links per feed, up to 95 bookmarks plus the key, which fills two columns. */
+const fits={};
+const fold=(id,n)=>{
+  const sec=$('#'+id),b=sec.querySelector('.h'),clip=sec.querySelector('.clip'),ul=clip.firstElementChild,tip=el('span','more');let open=false;tip.ariaHidden='true';
+  const N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');
+  v.setAttribute('viewBox','0 0 7 8');v.setAttribute('aria-hidden','true');p.setAttribute('d','M3.5 0V7.3M.5 4.3 3.5 7.3 6.5 4.3');
+  for(const[k,x]of Object.entries({fill:'none',stroke:'currentColor','stroke-width':1}))p.setAttribute(k,x);v.append(p);b.append(tip,v);
+  const fit=still=>{
+    const more=ul.children[n];b.disabled=!more;
+    [...ul.children].forEach((l,i)=>l.inert=i>=n&&!open);
+    sec.classList.toggle('still',!!still);
+    const top=more?more.offsetTop-ul.offsetTop:ul.offsetHeight;
+    clip.style.height=(open||!more?ul.offsetHeight:top)+'px';
+    tip.textContent=open?'Close':[...ul.children].slice(n).filter(l=>l.offsetHeight).length+' more'};
+  b.onclick=()=>{open=!open;b.setAttribute('aria-expanded',open);sec.classList.toggle('open',open);fit();
+    if(!open&&sec.getBoundingClientRect().top<0)sec.scrollIntoView({block:'start'})};
+  const ro=new ResizeObserver(()=>fit(true));ro.observe(ul);fits[id]=fit};
+for(const id of['hn','design','github'])fold(id,5);
+fold('raindrop',20);
+fetch('data.json',{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+  row('hn',d.hn);row('design',d.design);row('github',d.github);
+  const tile=(p,moves)=>{
+    const a=link('','https://www.are.na/block/'+p.id),i=el('img');i.src='img/'+p.id+'.jpg';i.style.opacity=0;i.onload=()=>{i.style.opacity='';fade(i)};i.onerror=()=>{i.style.opacity=''};i.alt='Picture from '+p.c+' on Are.na';a.title=p.c;a.append(i);if(moves)plays(a,p.id);return a};
+  const rows=pick(d.pics);document.querySelectorAll('.pics').forEach((e,n)=>e.replaceChildren(...rows[n].map(p=>tile(p,n===0))));
+  const at=new Date(d.updated),z=n=>String(n).padStart(2,'0'),t=$('#sync time');t.textContent=`${z(at.getMonth()+1)}-${z(at.getDate())} ${z(at.getHours())}:${z(at.getMinutes())}`;
+  t.dateTime=at.toISOString();$('#sync').classList.add('on');
+}).catch(()=>{$('#when').textContent='The links and pictures didn’t load. Reload the page to try again.'}).finally(()=>{const m=$('main');m.classList.add('in');fade(m)});
+
+/* Raindrop: live, through the viewer's own connector */
+const S='Raindrop',say=(t,b,f)=>{const s=$('#say');s.replaceChildren(t);if(b){const x=el('button','',b);x.onclick=f;s.append(' ',x)}};
+const name=b=>{
+  let t=(b.title||host(b.link)).trim();
+  if(host(b.link)==='github.com')t=t.replace(/^GitHub - /,'').replace(/ - (GitHub|Overview)$/,'').replace(/^([^\s/]+\/[^\s:]+):.*/,'$1').replace(/^[^\s/]+\/([^\s/]+)$/,'$1');
+  const h=t.split(' | ')[0].trim();return h.length>3?h:t};
+// Highlights: what you'd do with the link. folders.json maps each highlight to Raindrop folder ids, so renaming a folder keeps its color.
+let WHY={},HIDE;
+// The key takes the last of the 20 slots on show and stays there when the list opens.
+const key=()=>{
+  const li=el('li');li.className='key';
+  for(const[k,t]of[['work','Work'],['to-read','Reference'],['to-use','Tools'],['assets','Assets']]){const s=el('span'),i=el('i');i.className=k;s.append(i,t);li.append(s)}
+  li.ariaLabel='Highlight colors: pink for work, lime for reference, violet for tools, blue for assets';return li};
+// Folders named in folders.json's "hide", every folder inside them, Trash (-99) and Are.na links never show. A folder the page doesn't know yet stays out too. No folders.json, no bookmarks.
+let marks,names,hidden,off=[];
+const hide=cs=>{const h=new Set([...HIDE,-99]);for(let n=-1;n!==h.size;){n=h.size;for(const c of cs)if(h.has(c.parent_id))h.add(c.collection_id)}return h};
+const draw=()=>{
+  if(!marks||!names||!hidden)return;const seen=new Set();
+  const L=marks.filter(b=>!hidden.has(b.collection_id)&&b.collection_id in names&&web(b.link)&&!/(^|\.)are\.na$/.test(host(b.link))&&!seen.has(b.link)&&seen.add(b.link)).slice(0,95);
+  const items=L.map(b=>{
+    const c=names[b.collection_id]||'',li=el('li'),d=el('div');
+    const a=link(name(b),b.link);known(li,a);d.append(a);li.append(mark(host(b.link)),d,el('span',c?WHY[b.collection_id]||'':'',c));return li});
+  if(items.some(l=>l.querySelector('.tag')))items.splice(19,0,key());
+  $('#raindrop ul').replaceChildren(...items);fits.raindrop(true);
+  say(L.length?'':'No bookmarks yet. File one in a Raindrop folder and it shows up here.')};
+const read=e=>{const p=e.result.payload;return typeof p==='string'?JSON.parse(p):p};
+const start=async()=>{
+  off.forEach(f=>f());off=[];
+  const mcp=await window.claude?.use?.('mcp');
+  if(!mcp)return say('Raindrop isn’t available in this view. Open the page on claude.ai, signed in, to see your bookmarks.');
+  const bad=e=>{
+    const c=e.error.code;
+    if(['needs_reauth','server_not_connected','blocked_by_policy','approval_required'].includes(c)){marks=null;$('#raindrop ul').replaceChildren()}
+    if(marks&&names)return;
+    say(c==='server_not_connected'||c==='needs_reauth'?'Connect Raindrop in your Claude settings to see your bookmarks.':c==='approval_required'?'Allow Raindrop to show your bookmarks here.':'Raindrop didn’t answer.','Try again',()=>{say('Getting your latest bookmarks…');start()})};
+  if(!HIDE)try{
+    const f=await(await fetch('folders.json')).json();if(!Array.isArray(f.hide))throw 0;
+    WHY=Object.fromEntries(Object.entries(f.highlight||{}).flatMap(([k,ids])=>ids.map(i=>[i,'tag '+k])));HIDE=f.hide;
+  }catch{return say('Add a folders.json to choose which Raindrop folders show here.')}
+  off=[
+    mcp.watchTool(S,'find_bookmarks',{limit:120,sort:'created_desc',exclude_collection_ids:HIDE},e=>{if(e.type==='error')return bad(e);try{const m=read(e).bookmarks||[];if(JSON.stringify(m)!==JSON.stringify(marks)){marks=m;draw()}}catch{bad({error:{code:'shape'}})}},{refetchInterval:3e5}),
+    mcp.watchTool(S,'find_collections',{},e=>{if(e.type==='error')return names||bad(e);if(e.type!=='data')return;try{const cs=read(e).collections;hidden=hide(cs);names=Object.fromEntries(cs.map(c=>[c.collection_id,c.title]));draw()}catch{names||bad({error:{code:'shape'}})}})]};
+start();
+}
+</script></body></html>
